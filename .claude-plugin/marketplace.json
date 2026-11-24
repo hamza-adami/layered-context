@@ -1,0 +1,16 @@
+{
+  "name": "layered-context",
+  "description": "Layered Claude Code context for any project.",
+  "owner": {
+    "name": "Hamza Lamrabet (adami.ai)",
+    "url": "https://adami.ai"
+  },
+  "plugins": [
+    {
+      "name": "layered-context",
+      "description": "Set up and maintain a project's Claude Code context in layers, with hooks that keep it true as the code changes.",
+      "source": "./",
+      "category": "development"
+    }
+  ]
+}

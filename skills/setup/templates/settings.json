@@ -1,0 +1,90 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/turn-checks.mjs"
+            ],
+            "timeout": 10
+          },
+          {
+            "type": "agent",
+            "if": "Bash(git commit *)",
+            "timeout": 180,
+            "statusMessage": "Checking the commit against the Claude context",
+            "prompt": "You check whether a git commit would leave this repo's Claude Code context wrong. Hook input: $ARGUMENTS\n\nUse the shell (Bash or PowerShell) only for read-only `git diff` / `git status` commands, one command per call. Search and read files with the Grep, Glob and Read tools, not shell grep. If you cannot run git at all, return {\"ok\": true}.\n\n1. If tool_input.command does not run `git commit`, return {\"ok\": true}. The hook runs before the whole command, so a `git add` in the same command has not run yet. Work out what the commit will contain: `git diff --cached --name-status`, plus, for paths the command passes to `git add` (or everything for `git add -A`, `git add .`, `git add -u` and `git commit -a`), `git diff --name-status -- <paths>` and new files from `git status --porcelain`. If nothing would be committed, return {\"ok\": true}.\n2. If every file in it is a context file (any CLAUDE.md, AGENTS.md or README.md, anything under .claude/ or docs/), return {\"ok\": true}.\n3. Read the diff of those files (`git diff --cached` and `git diff -- <paths>`; for a large diff start from `--stat` and read only the relevant hunks). List what it changes that context could state: renamed, moved or deleted files; scripts and commands; environment variables; database tables and columns; routes; exported functions; counts and other numbers.\n4. Grep the context files for each item: every CLAUDE.md, .claude/rules/, .claude/skills/, README.md files and docs/. Context files that the same commit also updates count in their new state.\n5. Return {\"ok\": false, \"reason\": \"...\"} only when a statement in a context file is now wrong because of this commit: it names something that no longer exists, a number that changed, a procedure step that no longer works, or a rule the diff contradicts. Put one line per problem: `<file>:<line>: <what is wrong> -> <what it should say>`, and end with \"Fix all of these, stage them, and run git commit as its own command.\" New code that follows existing patterns, and facts the context never mentions, are not problems; never ask for new documentation.\n6. Otherwise return {\"ok\": true}. Keep it quick: about 15 tool calls at most."
+          },
+          {
+            "type": "agent",
+            "if": "PowerShell(git commit *)",
+            "timeout": 180,
+            "statusMessage": "Checking the commit against the Claude context",
+            "prompt": "You check whether a git commit would leave this repo's Claude Code context wrong. Hook input: $ARGUMENTS\n\nUse the shell (Bash or PowerShell) only for read-only `git diff` / `git status` commands, one command per call. Search and read files with the Grep, Glob and Read tools, not shell grep. If you cannot run git at all, return {\"ok\": true}.\n\n1. If tool_input.command does not run `git commit`, return {\"ok\": true}. The hook runs before the whole command, so a `git add` in the same command has not run yet. Work out what the commit will contain: `git diff --cached --name-status`, plus, for paths the command passes to `git add` (or everything for `git add -A`, `git add .`, `git add -u` and `git commit -a`), `git diff --name-status -- <paths>` and new files from `git status --porcelain`. If nothing would be committed, return {\"ok\": true}.\n2. If every file in it is a context file (any CLAUDE.md, AGENTS.md or README.md, anything under .claude/ or docs/), return {\"ok\": true}.\n3. Read the diff of those files (`git diff --cached` and `git diff -- <paths>`; for a large diff start from `--stat` and read only the relevant hunks). List what it changes that context could state: renamed, moved or deleted files; scripts and commands; environment variables; database tables and columns; routes; exported functions; counts and other numbers.\n4. Grep the context files for each item: every CLAUDE.md, .claude/rules/, .claude/skills/, README.md files and docs/. Context files that the same commit also updates count in their new state.\n5. Return {\"ok\": false, \"reason\": \"...\"} only when a statement in a context file is now wrong because of this commit: it names something that no longer exists, a number that changed, a procedure step that no longer works, or a rule the diff contradicts. Put one line per problem: `<file>:<line>: <what is wrong> -> <what it should say>`, and end with \"Fix all of these, stage them, and run git commit as its own command.\" New code that follows existing patterns, and facts the context never mentions, are not problems; never ask for new documentation.\n6. Otherwise return {\"ok\": true}. Keep it quick: about 15 tool calls at most."
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/post-edit.mjs"
+            ],
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/turn-checks.mjs"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/turn-checks.mjs"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/turn-checks.mjs"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

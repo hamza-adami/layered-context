@@ -1,0 +1,11 @@
+{
+  "name": "layered-context",
+  "description": "Set up and maintain a project's Claude Code context in layers: a short always-loaded CLAUDE.md, path-scoped rules, task skills, a context-maintenance skill and hooks that flag context the code made wrong. Checked against the code and with fresh sessions.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": {
+    "name": "Hamza Lamrabet",
+    "url": "https://adami.ai"
+  },
+  "homepage": "https://github.com/hamza-adami/layered-context"
+}
