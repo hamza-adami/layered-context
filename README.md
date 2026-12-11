@@ -22,6 +22,7 @@ tests with fresh headless sessions. What those iterations taught ships with it i
 
 ```
 layered-context/
+├── CHANGELOG.md                    # per version: what changed and which project files it touches
 ├── .claude-plugin/
 │   ├── plugin.json
 │   └── marketplace.json
@@ -32,8 +33,10 @@ layered-context/
     │   ├── restructure.md          # turning a huge or scattered context into layers without losing anything
     │   ├── lessons.md              # what the iterations taught, by topic
     │   └── hooks.md                # the three hooks: install, tailor, test, write your own
+    ├── scripts/install.mjs (+ test) # copies templates, fixes .gitignore, merges settings, records the version
     └── templates/
         ├── CLAUDE.md, rule.md, gitignore, settings.json
+        ├── rules/comments.md, rules/verify-claims.md  # optional working rules, picked during setup
         ├── skills/context-maintenance/SKILL.md   # copied into every project
         ├── skills/write-tests/SKILL.md           # optional test module
         └── hooks/
@@ -69,6 +72,13 @@ In the project:
 The skill is manual-only, so it adds nothing to your sessions until you run it. It picks the mode,
 asks what the code cannot tell it (hard rules, which hooks, attribution), shows its plan and waits
 for a yes before it writes anything.
+
+## Update
+
+Update the plugin, then run `/layered-context:setup` again in the project. It reads the version the
+project was set up with (`.claude/layered-context.json`), shows the changes since then from
+`CHANGELOG.md` and applies them as small edits. Your own rules, skills, hook settings and tailored
+values stay as they are.
 
 ## Design principles
 

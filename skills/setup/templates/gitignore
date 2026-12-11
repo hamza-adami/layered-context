@@ -5,4 +5,5 @@
 !.claude/agents/
 !.claude/hooks/
 !.claude/settings.json
+!.claude/layered-context.json
 CLAUDE.local.md
