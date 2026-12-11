@@ -56,6 +56,8 @@ Never skip hooks with `--no-verify`. A failing check blocks the commit.
 
 - <fill: the message format the history uses (`git log --oneline -30`): conventional commits, a
   ticket prefix, plain sentences. No clear format: conventional commits, `type(scope): description`.>
+  When the format needs a ticket number you do not know, ask for it; if you cannot ask, use a
+  visible placeholder and say so in your reply.
 - The body says why, not which files.
 - <fill: attribution from setup: "No Co-Authored-By or other attribution trailer.", or drop this line.>
 - Commit with `git commit -F - <<'EOF' ... EOF`, then check `git status`. <fill: the project has a

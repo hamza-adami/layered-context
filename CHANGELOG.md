@@ -1,10 +1,15 @@
 # Changelog
 
-Each version lists the project files it changes, so `/layered-context:setup` can update a project
+Each version lists the project files it changes, so `/layered-context:update` can update a project
 that was set up with an older version without touching what the project added.
 
 ## 0.3.0
 
+- `/layered-context:update` brings a project to the current version: it applies the changes below
+  since the version the project records, as edits you approve first. Projects from 0.1.0 have no
+  record; their installed hooks are detected.
+- Setup and update first check GitHub for a newer plugin version and ask whether to update; you can
+  say no and continue with the installed one.
 - Optional workflow skills, chosen during setup and filled from how the project already works:
   `pr-review` and `pr-comments` (report only what would break, answer review comments),
   `run-app` (run the project locally) and `commit` (secret check, checks per changed area, the

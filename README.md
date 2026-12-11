@@ -26,6 +26,7 @@ layered-context/
 ├── .claude-plugin/
 │   ├── plugin.json
 │   └── marketplace.json
+├── skills/update/SKILL.md          # /layered-context:update: bring a project to the current version
 └── skills/setup/
     ├── SKILL.md                    # the procedure: orient, ask, plan, build, hooks, verify, test, hand over
     ├── references/
@@ -76,10 +77,16 @@ for a yes before it writes anything.
 
 ## Update
 
-Update the plugin, then run `/layered-context:setup` again in the project. It reads the version the
-project was set up with (`.claude/layered-context.json`), shows the changes since then from
-`CHANGELOG.md` and applies them as small edits. Your own rules, skills, hook settings and tailored
-values stay as they are.
+Update the plugin (`/plugin`, then `/reload-plugins`), then run this in each project:
+
+```
+/layered-context:update
+```
+
+It reads the version the project was set up with (`.claude/layered-context.json`; projects from
+0.1.0 have none and are detected), shows the changes since then from `CHANGELOG.md` as a diff, asks
+about new optional modules and applies it all as small edits after your yes. Your own rules, skills,
+hook settings and tailored values stay as they are.
 
 ## Design principles
 
