@@ -15,6 +15,14 @@ the project. Read `references/layers.md` now: it is how Claude Code loads each k
 placement decision depends on it. Read `references/hooks.md` before step 2 and
 `references/lessons.md` before step 3.
 
+## 0. Check for a newer version
+
+Run `node scripts/check-version.mjs`. When it reports a newer version, ask with AskUserQuestion whether to update
+the plugin first (recommended) or continue with the installed version. Update: run the
+`claude plugin update` command it printed, tell the user to run `/reload-plugins` and then this
+command again, and stop. Continue, up to date, or it could not check: go on with the installed
+version and name it in your report.
+
 ## 1. Orient and pick the mode
 
 List what exists before reading anything else: `~/.claude/CLAUDE.md`, `~/.claude/rules/`,
@@ -40,15 +48,10 @@ Pick the mode and say which one you picked:
   instructions; stale or contradicting statements; context spread over files without this layout.
   Read `references/restructure.md` now: every existing statement gets one destination or a reason to
   delete it, and the user sees that mapping before anything changes.
-- **Already set up** (a rerun, also after a plugin update): this layout exists. Audit it with step
-  6 and add what the project grew (new areas, new repeated tasks). Read the version the project was
-  set up with from `.claude/layered-context.json` (no file: 0.1.0) and the entries after it in
-  `CHANGELOG.md` at the plugin root (two folders up from this file). Each entry lists the project
-  files it touches. Plan each change as a targeted Edit to the project's own copy, never a wholesale
-  replace. Keep the project's tailored values (patterns, context-file lists, prompts) and everything
-  it added. Skip a change the project already has in its own words. In step 4, rerun
-  `install.mjs` with no `--hooks`: it reads the installed hooks from the record, adds new template
-  files and settings entries, and updates the version.
+- **Already set up** (a rerun): this layout exists. Audit it with step 6 and add what the project
+  grew (new areas, new repeated tasks). To bring it to the plugin's current version, use
+  `/layered-context:update` instead: it applies only what changed since the version the project
+  records.
 
 ## 2. Ask what the code cannot tell you
 

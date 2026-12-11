@@ -1,7 +1,25 @@
 # Changelog
 
-Each version lists the project files it changes, so `/layered-context:setup` can update a project
+Each version lists the project files it changes, so `/layered-context:update` can update a project
 that was set up with an older version without touching what the project added.
+
+## 0.3.1
+
+- `/layered-context:update` brings a project to the current version: it applies the changes in this
+  file since the version the project records, as edits you approve first. Projects from 0.1.0 have
+  no record; their installed hooks are detected.
+- Setup and update first check GitHub for a newer plugin version and ask whether to update; you can
+  say no and continue with the installed one.
+- `install.mjs` adds no duplicate hook entries and warns when `.gitignore` still hides the version
+  record.
+- Template fixes: `run-app` uses the project's toolchain, stops child processes and removes
+  throwaway files; `commit` flags an unknown ticket number; `pr-comments` replies after the fix
+  is pushed.
+
+Project files to update:
+
+- `.claude/skills/run-app/SKILL.md`, `.claude/skills/commit/SKILL.md`,
+  `.claude/skills/pr-comments/SKILL.md`, if installed: the template fixes above, as edits.
 
 ## 0.3.0
 

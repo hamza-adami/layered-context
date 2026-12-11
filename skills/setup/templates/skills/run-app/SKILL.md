@@ -30,11 +30,14 @@ containers at one volume.
 
 ## 3. Environment
 
+<fill: how to get the right runtime and dependencies: the project's virtualenv, version manager or
+container, and the install command.>
+
 <fill: the env file the app reads, how to create it (an example file or setup script), and the
 variables it must have to boot. Say which ones cost money or reach real services (LLM keys,
 payment or email providers) so they stay unset or point at test accounts.>
 
-Pass per-run values on the command line (<fill: one real override in the form this app reads, e.g.
+Put throwaway files (a dev database file, logs) under `${TMPDIR:-/tmp}`. Pass per-run values on the command line (<fill: one real override in the form this app reads, e.g.
 `DATABASE_URL=... <command>`>) instead of editing a shared env file.
 
 ## 4. Boot the app
@@ -55,12 +58,14 @@ app does not have.>
 
 Snapshot any rows you change and restore them afterwards.
 
-## 6. Production build
+## 6. Clean up
+
+Stop the dev server with its child processes (reloaders start a second one: stop the task or the
+process group, then check the port is free), delete throwaway files, and stop what you started for
+this run: `docker rm -f <name>` for a throwaway
+container, `docker compose stop <service>` for a compose service that was not running before.
+
+## 7. Production build
 
 <fill: the build and start commands, and what only shows up in the built app or its container
 image (files loaded at runtime, native modules). No separate build: drop this section.>
-
-## 7. Clean up
-
-Stop the dev server and what you started for this run: `docker rm -f <name>` for a throwaway
-container, `docker compose stop <service>` for a compose service that was not running before.

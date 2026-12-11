@@ -62,6 +62,32 @@ test('a rerun changes nothing and never overwrites a tailored file', () => {
   }
 })
 
+test('an install from before the version record keeps its hooks, without duplicate entries', () => {
+  const p = project()
+  try {
+    mkdirSync(join(p.dir, '.claude/hooks'), { recursive: true })
+    mkdirSync(join(p.dir, '.claude/skills/context-maintenance'), { recursive: true })
+    writeFileSync(join(p.dir, '.claude/skills/context-maintenance/SKILL.md'), 'tailored')
+    writeFileSync(join(p.dir, '.claude/hooks/post-edit.mjs'), 'tailored')
+    const old = { matcher: 'Edit|Write|MultiEdit', hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/post-edit.mjs"' }] }
+    const commit = { matcher: 'Bash', hooks: [{ type: 'agent', if: 'Bash(git commit *)', prompt: 'tailored' }] }
+    writeFileSync(join(p.dir, '.claude/settings.json'), JSON.stringify({ hooks: { PostToolUse: [old], PreToolUse: [commit] } }))
+    const r = p.run()
+    assert.equal(r.status, 0, r.stderr)
+    assert.match(r.stdout, /version 0\.1\.0 \(no record\) -> /)
+    const s = JSON.parse(p.read('.claude/settings.json'))
+    assert.deepEqual(s.hooks.PostToolUse, [old])
+    assert.equal(s.hooks.PreToolUse.flatMap((g) => g.hooks).filter((h) => h.if === 'Bash(git commit *)').length, 1)
+    assert.deepEqual(JSON.parse(p.read('.claude/layered-context.json')).hooks, ['nudge', 'commit-check'])
+    assert.equal(p.read('.claude/hooks/post-edit.mjs'), 'tailored')
+    spawnSync('git', ['init', '-q'], { cwd: p.dir })
+    writeFileSync(join(p.dir, '.gitignore'), p.read('.gitignore') + '.claude/*\n')
+    assert.match(p.run().stdout, /warning {2}\.gitignore still ignores \.claude\/layered-context\.json/)
+  } finally {
+    p.cleanup()
+  }
+})
+
 test('refuses bad input without writing anything', () => {
   const p = project()
   try {
