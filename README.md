@@ -39,6 +39,7 @@ layered-context/
         ├── rules/comments.md, rules/verify-claims.md  # optional working rules, picked during setup
         ├── skills/context-maintenance/SKILL.md   # copied into every project
         ├── skills/write-tests/SKILL.md           # optional test module
+        ├── skills/pr-review, pr-comments, run-app, commit  # optional workflow skills
         └── hooks/
             ├── post-edit.mjs (+ test)    # names the context files that mention the file just edited
             └── turn-checks.mjs (+ test)  # optional: asks for a test and a red check when source changed

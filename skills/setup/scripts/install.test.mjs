@@ -23,10 +23,10 @@ test('installs the chosen hooks and keeps what the project already had', () => {
     mkdirSync(join(p.dir, '.claude'))
     const own = { matcher: 'Write', hooks: [{ type: 'command', command: 'node', args: ['mine.mjs'] }] }
     writeFileSync(join(p.dir, '.claude/settings.json'), JSON.stringify({ permissions: { allow: ['Bash(ls)'] }, hooks: { PostToolUse: [own] } }))
-    const r = p.run('--hooks', 'nudge,commit-check,tests', '--rules', 'comments,verify-claims', '--no-attribution')
+    const r = p.run('--hooks', 'nudge,commit-check,tests', '--rules', 'comments,verify-claims', '--skills', 'pr-review,pr-comments,run-app,commit', '--no-attribution')
     assert.equal(r.status, 0, r.stderr)
     assert.match(r.stdout, /version none -> /)
-    for (const f of ['rules/comments.md', 'rules/verify-claims.md', 'hooks/post-edit.mjs', 'hooks/turn-checks.test.mjs', 'skills/write-tests/SKILL.md', 'skills/context-maintenance/SKILL.md']) p.read(`.claude/${f}`)
+    for (const f of ['skills/pr-review/SKILL.md', 'skills/pr-comments/SKILL.md', 'skills/run-app/SKILL.md', 'skills/commit/SKILL.md', 'rules/comments.md', 'rules/verify-claims.md', 'hooks/post-edit.mjs', 'hooks/turn-checks.test.mjs', 'skills/write-tests/SKILL.md', 'skills/context-maintenance/SKILL.md']) p.read(`.claude/${f}`)
     const gitignore = p.read('.gitignore')
     assert.doesNotMatch(gitignore, /^\.claude\/$/m)
     assert.match(gitignore, /^node_modules$/m)
@@ -37,7 +37,7 @@ test('installs the chosen hooks and keeps what the project already had', () => {
     assert.ok(s.hooks.PostToolUse.some((g) => g.matcher === 'Edit|Write|MultiEdit'))
     assert.equal(s.hooks.PreToolUse[0].hooks.filter((h) => h.type === 'agent').length, 2)
     assert.deepEqual(s.attribution, { commit: '', pr: '', sessionUrl: false })
-    assert.deepEqual(JSON.parse(p.read('.claude/layered-context.json')), { version: VERSION, hooks: ['nudge', 'commit-check', 'tests'], rules: ['comments', 'verify-claims'] })
+    assert.deepEqual(JSON.parse(p.read('.claude/layered-context.json')), { version: VERSION, hooks: ['nudge', 'commit-check', 'tests'], rules: ['comments', 'verify-claims'], skills: ['pr-review', 'pr-comments', 'run-app', 'commit'] })
   } finally {
     p.cleanup()
   }
@@ -67,6 +67,7 @@ test('refuses bad input without writing anything', () => {
   try {
     assert.equal(p.run('--hooks', 'tests').status, 1)
     assert.equal(p.run('--rules', 'nope').status, 1)
+    assert.equal(p.run('--skills', 'pr-comments').status, 1)
     mkdirSync(join(p.dir, '.claude'))
     writeFileSync(join(p.dir, '.claude/settings.json'), '{ broken')
     assert.equal(p.run('--hooks', 'nudge').status, 1)

@@ -3,6 +3,25 @@
 Each version lists the project files it changes, so `/layered-context:setup` can update a project
 that was set up with an older version without touching what the project added.
 
+## 0.3.0
+
+- Optional workflow skills, chosen during setup and filled from how the project already works:
+  `pr-review` and `pr-comments` (report only what would break, answer review comments),
+  `run-app` (run the project locally) and `commit` (secret check, checks per changed area, the
+  repo's message style).
+- `write-tests` sizes tests by risk (critical, medium, low), looks for existing coverage first and
+  lists the planned tests before writing them, so changes get fewer, better-aimed tests.
+
+Project files to update:
+
+- `.claude/skills/write-tests/SKILL.md` (test module): adopt the new sections (risk tiers, existing
+  coverage, what not to test, list before writing) as edits, keeping the project's level table, test
+  paths and CI notes.
+- `.claude/hooks/turn-checks.mjs` (test module): the "Source changed with no test change" note now
+  asks for a test sized by risk and accepts a one-sentence low-risk reason. Change only that text.
+- `.claude/rules/verify-claims.md`, if installed: it now points to the `run-app` skill.
+- Offer the workflow skills; they install with `install.mjs --skills`.
+
 ## 0.2.0
 
 - Setup installs templates with one script (`scripts/install.mjs`) instead of re-typing them, and

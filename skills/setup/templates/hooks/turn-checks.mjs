@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 // Tailor to the project: what counts as a test, as source, and as source that needs no test.
 const TEST = /(^|\/)(__tests__|tests?|spec)\/|\.(test|spec)\.[cm]?[jt]sx?$|_test\.(go|py)$|(^|\/)test_[^/]+\.py$/
-const SOURCE = /\.([cm]?[jt]sx?|vue|svelte|py|go|rb|rs|java|kt|php|cs|swift)$/
+const SOURCE = /\.([cm]?[jt]sx?|vue|svelte|py|go|rb|rs|java|kt|scala|php|cs|swift|dart|exs?|c|cc|cpp|h|hpp)$/
 const NO_TEST_NEEDED = /\.d\.ts$|\.config\.[cm]?[jt]s$|(^|\/)(docs|\.github|\.claude|migrations?)\//
 
 // GIT_OPTIONAL_LOCKS=0 keeps status from taking index.lock while Claude's own git commands run.
@@ -119,9 +119,10 @@ function check(root, edited, reply) {
   const notes = []
   if (source.length && !tests.length) {
     const shown = source.slice(0, 5).join(', ') + (source.length > 5 ? ` and ${source.length - 5} more` : '')
-    notes.push(`Source changed with no test change: ${shown}. If this changes behaviour, add or extend a `
-      + 'test that fails without the change and show it failing (write-tests skill). If it needs no test '
-      + '(see that skill\'s no-test list), say why in one sentence and finish.')
+    notes.push(`Source changed with no test change: ${shown}. If this changes what a user or caller can `
+      + 'observe, extend the nearest test or add one sized by risk, and show it failing (write-tests skill). '
+      + 'Low-risk changes (copy, constants, config, logging, types, refactors that keep behaviour) need no '
+      + 'test: say which in one sentence and finish.')
   }
   if (source.length && tests.length && !/red check:/i.test(reply)) {
     notes.push('Tests changed with the source, but your reply has no "Red check:" line. Show each new or '
