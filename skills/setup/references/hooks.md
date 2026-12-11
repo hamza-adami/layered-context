@@ -11,8 +11,8 @@ are built this way: `lessons.md`, section Hooks. Follow those rules for any hook
 
 ## Settings entries per hook
 
-Merge only the entries of the hooks you install from `templates/settings.json` into
-`.claude/settings.json` (create it if missing, keep what is already there):
+`scripts/install.mjs` merges these from `templates/settings.json` into `.claude/settings.json`
+(`--hooks nudge`, `commit-check`, `tests`). It keeps what is already there and adds no duplicates:
 
 - Edit nudge: `PostToolUse`, matcher `Edit|Write|MultiEdit`, handler `post-edit.mjs`.
 - Commit check: the two `agent` handlers in `PreToolUse` (matcher `Bash|PowerShell`), one with
@@ -22,9 +22,9 @@ Merge only the entries of the hooks you install from `templates/settings.json` i
 
 ## Install
 
-1. Copy the chosen scripts and their `.test.mjs` files to `.claude/hooks/`.
-2. Merge their settings entries (above).
-3. Tailor:
+1. Run `scripts/install.mjs` (SKILL.md step 4). It copies the chosen scripts and their `.test.mjs`
+   files to `.claude/hooks/` and merges their settings entries.
+2. Tailor the copies with small Edits:
    - What counts as a context file is defined in three places that must agree: `isContextFile` and
      the `git ls-files` pathspec in `post-edit.mjs`, and steps 2 and 4 of the commit-check prompt.
      Extend all three together, for example with `.mdc` when Cursor rules stay, or a kept
@@ -33,11 +33,11 @@ Merge only the entries of the hooks you install from `templates/settings.json` i
      test requires it. Add any generated doc that must be regenerated in the same commit.
    - `turn-checks.mjs`: `TEST`, `SOURCE` and `NO_TEST_NEEDED` at the top, from the project's real
      layout. Folders with no test stack belong in `NO_TEST_NEEDED`.
-4. Run `node --test ".claude/hooks/*.test.mjs"` (Node 22 or newer) and see it pass. The turn-checks
+3. Run `node --test ".claude/hooks/*.test.mjs"` (Node 22 or newer) and see it pass. The turn-checks
    test also checks this setup's own entries in `.claude/settings.json` (PowerShell in every shell
    matcher, exec form, identical twins); other hooks in the file are left alone.
-5. Add the tests to the project's test command if it can run node:test files.
-6. Edit once in a live session and see the nudge; commit once and see the check run.
+4. Add the tests to the project's test command if it can run node:test files.
+5. Edit once in a live session and see the nudge; commit once and see the check run.
 
 `templates/CLAUDE.md` and the context-maintenance template have a conditional line for each hook
 (including the Tests rule for the test module). Keep the lines of the installed hooks only.

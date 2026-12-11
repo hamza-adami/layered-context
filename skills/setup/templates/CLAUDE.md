@@ -23,8 +23,6 @@
 
 - <fill: rules that matter in almost every task (data boundaries, security, API conventions, config).
   Say what to do, and for a tempting wrong fix, what not to do and why.>
-- **Comments.** None by default. When one is needed: 1-2 lines on the non-obvious why. Never
-  narrate history ("changed from X"). <fill: drop this bullet if ~/.claude/CLAUDE.md or a team file already says it.>
 - **Tests.** New or changed behaviour ships with a test in the same change, and you show it failing
   without the change: revert the change (or break one line), run only that test file, see your
   assertion fail, restore. Report it in a `Red check:` line. A bug fix starts with a test that
@@ -37,6 +35,7 @@
 ## Context layout
 
 - `.claude/rules/*.md` load when you touch matching paths: <fill: rule names>.
+- Working rules that load every session: <fill: the ones installed in step 4, or drop this line>.
 - `.claude/skills/`: <fill: skill names>, `context-maintenance`.
 - Reference docs (read when relevant): <fill: backticked docs/ paths, a few words each>.
 

@@ -40,10 +40,15 @@ Pick the mode and say which one you picked:
   instructions; stale or contradicting statements; context spread over files without this layout.
   Read `references/restructure.md` now: every existing statement gets one destination or a reason to
   delete it, and the user sees that mapping before anything changes.
-- **Already set up** (a rerun): this layout exists. Audit it with step 6, add what the project grew
-  (new areas, new repeated tasks), and diff each installed hook and settings entry against the
-  templates: keep the project's tailored values (patterns, context-file lists, prompts) and take only
-  real fixes.
+- **Already set up** (a rerun, also after a plugin update): this layout exists. Audit it with step
+  6 and add what the project grew (new areas, new repeated tasks). Read the version the project was
+  set up with from `.claude/layered-context.json` (no file: 0.1.0) and the entries after it in
+  `CHANGELOG.md` at the plugin root (two folders up from this file). Each entry lists the project
+  files it touches. Plan each change as a targeted Edit to the project's own copy, never a wholesale
+  replace. Keep the project's tailored values (patterns, context-file lists, prompts) and everything
+  it added. Skip a change the project already has in its own words. In step 4, rerun
+  `install.mjs` with no `--hooks`: it reads the installed hooks from the record, adds new template
+  files and settings entries, and updates the version.
 
 ## 2. Ask what the code cannot tell you
 
@@ -52,8 +57,11 @@ exemption, an intentional duplicate), so no session "fixes" it.
 
 With AskUserQuestion, as choices: which hooks to install, with their costs from the table in
 `references/hooks.md` (the edit nudge, recommended; the commit-time context check; the test module,
-which needs the edit nudge and a test runner), and whether the team wants Claude's commit and PR
-attribution.
+which needs the edit nudge and a test runner), which working rules to install (multiSelect, one per
+file in `templates/rules/`: `comments`, code comments only when they explain a non-obvious why;
+`verify-claims`, run it locally before claiming it works, never test against production without
+permission), and whether the team wants Claude's commit and PR attribution. Leave out a working
+rule that a shared team file already states.
 
 ## 3. Plan and confirm
 
@@ -68,39 +76,49 @@ context file or hook.
 
 ## 4. Build
 
-Replace every `<fill: ...>` marker in what you copy from `templates/`, and drop the bullets and
-sections a marker says to drop; `grep -rn '<fill:' CLAUDE.md .claude` must come back empty.
+Start with the install script. It copies the context-maintenance skill, plus the write-tests skill
+and the chosen hook scripts with their tests. It also fixes `.gitignore`, merges only the chosen
+hooks' settings entries and records the plugin version in `.claude/layered-context.json`:
+
+```bash
+node <this skill's folder>/scripts/install.mjs --hooks <chosen: nudge,commit-check,tests> --rules <chosen: comments,verify-claims> [--no-attribution]
+```
+
+It never overwrites a file that differs from its template, and it reports each such file. Then fill
+the copies with small Edits. Copy any other template (CLAUDE.md, rules) with `cp` the same way.
+Never Read a template and Write it out again: that re-types every byte as output tokens. Replace every
+`<fill: ...>` marker and drop the bullets and sections a marker says to drop;
+`grep -rn '<fill:' CLAUDE.md .claude` must come back empty.
 
 - `CLAUDE.md` from `templates/CLAUDE.md`. Aim for about 100 lines, never past 200. Run every command
   you write down. Do not document a broken script: fix it in a follow-up or leave it out. Drop
   pathspecs for folders the project does not have.
 - Rules from `templates/rule.md` into `.claude/rules/<area>.md`.
-- `.claude/skills/context-maintenance/SKILL.md` from its template, always. It keeps the setup in
-  shape once this skill is gone.
+- `.claude/skills/context-maintenance/SKILL.md`, always. It keeps the setup in shape once this skill
+  is gone.
 - Task skills into `.claude/skills/<name>/SKILL.md`. The description leads with the use case and the
   words people type, stays under 1,536 characters and does not overlap another skill. Steps go in
   the skill, background and invariants in the rule for that area.
-- With the test module: `.claude/skills/write-tests/SKILL.md` from its template.
-- `.gitignore`: remove any line that ignores `.claude` or `.claude/` as a whole, append
-  `templates/gitignore`, then check that
-  `git check-ignore -v .claude/rules/x.md .claude/skills/x/SKILL.md .claude/hooks/x.mjs .claude/settings.json`
-  prints nothing.
-- No Claude attribution wanted: `"attribution": {"commit": "", "pr": "", "sessionUrl": false}` in
-  `.claude/settings.json`.
+- Working rules (`--rules`) go to `.claude/rules/` as they are: no `paths:`, so they load every
+  session. Keep them out of CLAUDE.md so each stays in one place.
+- `--no-attribution` when the team wants no Claude attribution on commits and PRs.
+- Check that
+  `git check-ignore .claude/rules/x.md .claude/skills/x/SKILL.md .claude/hooks/x.mjs .claude/settings.json .claude/layered-context.json`
+  prints nothing (not `-v`: that also prints the `!` lines that re-include these paths).
 - Each fact lives in exactly one file. A rule that must change behaviour goes in CLAUDE.md even when
   a skill holds the procedure: the skill may never load.
 
 ## 5. Hooks
 
-Follow `references/hooks.md`: copy the chosen scripts and their tests, merge exactly their settings
-entries, tailor them, and run `node --test ".claude/hooks/*.test.mjs"` until it passes. Keep the
-CLAUDE.md and context-maintenance lines that belong to the installed hooks and drop the others.
+Follow `references/hooks.md`: tailor the copied scripts and run
+`node --test ".claude/hooks/*.test.mjs"` until it passes. Keep the CLAUDE.md and context-maintenance
+lines that belong to the installed hooks and drop the others.
 
 ## 6. Verify against the code
 
 - Every backticked path in CLAUDE.md, rules and skills exists (`git ls-files`), and every command
   runs as written.
-- Every rule glob matches files and none is broader than its subject.
+- Every rule glob matches files and none is broader than its subject (working rules have no glob).
 - CLAUDE.md line count; each skill description under 1,536 characters; no `<fill:` left.
 - No fact in two files; nothing contradicts another context file, auto memory or `~/.claude/CLAUDE.md`.
 - No secrets, machine paths or one person's preferences in shared files; the `git check-ignore`
