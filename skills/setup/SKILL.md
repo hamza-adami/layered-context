@@ -60,7 +60,10 @@ With AskUserQuestion, as choices: which hooks to install, with their costs from 
 which needs the edit nudge and a test runner), which working rules to install (multiSelect, one per
 file in `templates/rules/`: `comments`, code comments only when they explain a non-obvious why;
 `verify-claims`, run it locally before claiming it works, never test against production without
-permission), and whether the team wants Claude's commit and PR attribution. Leave out a working
+permission), which workflow skills to install (multiSelect: `pr-review` with `pr-comments`, a
+review that reports only what would break; `run-app`, how to run the project locally; `commit`, a
+secret check, the checks per changed area and the repo's message style), and whether the team wants
+Claude's commit and PR attribution. Leave out a working
 rule that a shared team file already states.
 
 ## 3. Plan and confirm
@@ -81,7 +84,7 @@ and the chosen hook scripts with their tests. It also fixes `.gitignore`, merges
 hooks' settings entries and records the plugin version in `.claude/layered-context.json`:
 
 ```bash
-node <this skill's folder>/scripts/install.mjs --hooks <chosen: nudge,commit-check,tests> --rules <chosen: comments,verify-claims> [--no-attribution]
+node <this skill's folder>/scripts/install.mjs --hooks <chosen: nudge,commit-check,tests> --rules <chosen: comments,verify-claims> --skills <chosen: pr-review,pr-comments,run-app,commit> [--no-attribution]
 ```
 
 It never overwrites a file that differs from its template, and it reports each such file. Then fill
@@ -101,6 +104,14 @@ Never Read a template and Write it out again: that re-types every byte as output
   the skill, background and invariants in the rule for that area.
 - Working rules (`--rules`) go to `.claude/rules/` as they are: no `paths:`, so they load every
   session. Keep them out of CLAUDE.md so each stays in one place.
+- Workflow skills (`--skills`): fill them from how the project already works: its scripts, compose
+  file, CI, PR host, branch names and the message style in `git log`. Where the project has nothing
+  yet, a marker names a default (a throwaway database container, conventional commits, a secret
+  check before each commit). Use it, and list each default in the plan so the user can say no.
+  Find the PR host from `git remote -v` (no remote: `.github/` or `.gitlab-ci.yml`). Run the
+  commands you write into them (run-app's boot and smoke steps, the commit checks); what cannot run
+  here is marked not run in the hand-over. Drop the parts that do not apply, including verbs in a
+  description the project has no use for, and renumber the sections.
 - `--no-attribution` when the team wants no Claude attribution on commits and PRs.
 - Check that
   `git check-ignore .claude/rules/x.md .claude/skills/x/SKILL.md .claude/hooks/x.mjs .claude/settings.json .claude/layered-context.json`

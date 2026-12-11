@@ -32,7 +32,8 @@ are built this way: `lessons.md`, section Hooks. Follow those rules for any hook
    - The commit-check prompt exists twice (Bash and PowerShell). Edit both copies identically: the
      test requires it. Add any generated doc that must be regenerated in the same commit.
    - `turn-checks.mjs`: `TEST`, `SOURCE` and `NO_TEST_NEEDED` at the top, from the project's real
-     layout. Folders with no test stack belong in `NO_TEST_NEEDED`.
+     layout. Folders with no test stack belong in `NO_TEST_NEEDED`. Keep a default that already
+     matches the project's source and test paths.
 3. Run `node --test ".claude/hooks/*.test.mjs"` (Node 22 or newer) and see it pass. The turn-checks
    test also checks this setup's own entries in `.claude/settings.json` (PowerShell in every shell
    matcher, exec form, identical twins); other hooks in the file are left alone.
